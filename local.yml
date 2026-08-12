@@ -18,3 +18,4 @@
     - vscode       # VS Code + extensões de Python e SQL
     - python       # pip e venv do Python 3
     - ollama       # Ollama + modelos locais (veja group_vars/all.yml)
+    - projeto      # clone/pull do código da aula no home do aluno

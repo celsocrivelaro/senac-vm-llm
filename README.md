@@ -22,6 +22,8 @@ Veja `local.yml`:
 - **Ollama** em <http://localhost:11434> (serviço systemd), já com os modelos
   de `ollama_modelos` baixados — hoje o `qwen2.5:0.5b`. Para conversar:
   `ollama run qwen2.5:0.5b`
+- **Código da aula** (`senac-llm-code`) clonado no home do aluno e atualizado
+  a cada execução — sem sobrescrever o que o aluno mudou
 
 ## Para o aluno
 
@@ -62,6 +64,7 @@ roles/
   vscode/              # repo apt da Microsoft + extensões do aluno
   python/              # pip e venv
   ollama/              # script oficial + serviço systemd + pull dos modelos
+  projeto/             # clone/pull do código da aula no home do aluno
 ```
 
 2. Para mudar uma config do Postgres, edite o template em

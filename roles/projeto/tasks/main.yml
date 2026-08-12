@@ -1,0 +1,38 @@
+---
+# Projeto de código da aula, no home do aluno.
+#
+# O módulo git resolve os dois casos com uma tarefa só: clona se o diretório
+# ainda não existe, e faz pull se já existe.
+
+# O become_user abaixo troca de root para o aluno; sem o acl, o Ansible
+# esbarra em "Failed to set permissions on the temporary files". A role
+# postgresql também instala este pacote, mas repetir aqui é inofensivo e
+# deixa esta role funcionar mesmo com o Postgres desativado numa turma.
+- name: Instalar o acl (necessário para rodar como o aluno)
+  ansible.builtin.apt:
+    name: acl
+    state: present
+    update_cache: true
+
+# force: false é a decisão importante aqui — se o aluno editou algum arquivo,
+# o pull falha e o trabalho dele fica intacto. O failed_when: false faz essa
+# falha não derrubar o playbook: a VM continua sendo atualizada, e o aviso da
+# tarefa seguinte explica o que aconteceu.
+- name: Clonar/atualizar o projeto da aula
+  ansible.builtin.git:
+    repo: "{{ projeto_repo }}"
+    dest: "{{ projeto_dest }}"
+    update: true
+    force: false
+  become_user: "{{ aluno_usuario }}"
+  register: projeto_git
+  failed_when: false
+
+- name: Avisar se o projeto não pôde ser atualizado
+  ansible.builtin.debug:
+    msg: >-
+      Não foi possível atualizar {{ projeto_dest }} — provavelmente há
+      alterações locais suas ali. Nada foi perdido e o resto da VM foi
+      configurado normalmente. Para atualizar, faça commit (ou desfaça) as
+      alterações e rode "git pull" dentro da pasta.
+  when: projeto_git.failed
