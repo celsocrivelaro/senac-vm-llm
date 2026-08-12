@@ -18,6 +18,10 @@ Veja `local.yml`:
   `PostgreSQL local (aula)` criada
 - **VS Code** (repositório apt oficial da Microsoft) com as extensões de
   Python e SQL listadas em `group_vars/all.yml`
+- **pip** e **venv** do Python 3 (`python3-pip`, `python3-venv`)
+- **Ollama** em <http://localhost:11434> (serviço systemd), já com os modelos
+  de `ollama_modelos` baixados — hoje o `qwen2.5:0.5b`. Para conversar:
+  `ollama run qwen2.5:0.5b`
 
 ## Para o aluno
 
@@ -56,6 +60,8 @@ roles/
   postgresql/          # inclui templates de postgresql.conf e pg_hba.conf
   dbeaver/             # repo apt oficial + data-sources.json do aluno
   vscode/              # repo apt da Microsoft + extensões do aluno
+  python/              # pip e venv
+  ollama/              # script oficial + serviço systemd + pull dos modelos
 ```
 
 2. Para mudar uma config do Postgres, edite o template em

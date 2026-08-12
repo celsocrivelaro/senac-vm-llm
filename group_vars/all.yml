@@ -40,3 +40,9 @@ vscode_extensoes_padrao:
 # --- DBeaver --------------------------------------------------------
 # Workspace padrão do DBeaver 21+ (o "workspace6").
 dbeaver_workspace: "{{ aluno_home }}/.local/share/DBeaverData/workspace6"
+
+# --- Ollama ---------------------------------------------------------
+# Modelos baixados na VM, na primeira execução. Catálogo de nomes e tamanhos
+# em https://ollama.com/library
+ollama_modelos:
+  - "qwen2.5:0.5b"   # ~400 MB, roda em CPU
