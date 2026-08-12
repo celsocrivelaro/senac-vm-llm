@@ -1,0 +1,19 @@
+---
+# Ferramentas de ambiente do Python 3: pip e venv.
+#
+# O python3 em si não entra na lista porque já vem no sistema — o próprio
+# Ansible depende dele para rodar.
+#
+# O venv vem junto com o pip de propósito: no Ubuntu 26.04 e no Debian 13 o
+# "pip3 install" fora de um ambiente virtual falha com
+# "externally-managed-environment" (PEP 668), proteção para o pip não quebrar
+# os pacotes Python do sistema. O caminho para o aluno é um venv por projeto:
+#   python3 -m venv .venv && source .venv/bin/activate && pip install ...
+
+- name: Instalar o pip e o suporte a venv do Python 3
+  ansible.builtin.apt:
+    name:
+      - python3-pip
+      - python3-venv
+    state: present
+    update_cache: true
