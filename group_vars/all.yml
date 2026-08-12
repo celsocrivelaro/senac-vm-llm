@@ -4,9 +4,9 @@
 # Ajuste estes valores e todas as roles se adaptam.
 # =====================================================================
 
-# Usuário do aluno (dono dos arquivos, quem roda rustup etc.).
+# Usuário do aluno (dono dos arquivos criados no home dele).
 # O playbook roda via "sudo ansible-pull", ou seja, como root — então
-# ansible_user_id seria "root" e o rustup/pipx iria para /root. SUDO_USER
+# ansible_user_id seria "root" e os arquivos iriam para /root. SUDO_USER
 # guarda quem chamou o sudo, que é o aluno. O fallback cobre o caso de rodar
 # sem sudo (ansible-playbook direto, em teste).
 aluno_usuario: "{{ lookup('env', 'SUDO_USER') | default(ansible_user_id, true) }}"
@@ -37,44 +37,6 @@ vscode_extensoes_padrao:
   - mtxr.sqltools                 # cliente SQL dentro do editor
   - mtxr.sqltools-driver-pg       # driver PostgreSQL do SQLTools
 
-# --- Metabase -------------------------------------------------------
-# A versão vai no nome do JAR baixado; trocar aqui baixa a nova e reinicia o
-# serviço. Versões em https://www.metabase.com/changelog
-metabase_versao: "v0.63.5"
-metabase_home: "/opt/metabase"
-metabase_porta: 4444
-
 # --- DBeaver --------------------------------------------------------
 # Workspace padrão do DBeaver 21+ (o "workspace6").
 dbeaver_workspace: "{{ aluno_home }}/.local/share/DBeaverData/workspace6"
-
-# --- Airflow ------------------------------------------------------
-# Airflow 3.2.0+ é o primeiro a suportar Python 3.14 (o do Ubuntu 26.04).
-# O Airflow 2.x não roda no 3.14 — não existe constraints-3.14.txt para ele.
-airflow_versao: "3.3.0"
-airflow_home: "/opt/airflow"
-# Porta do api-server (o "webserver" do Airflow 2 virou api-server no 3).
-airflow_porta: 9876
-# Login do aluno na interface web. O papel "admin" é um dos quatro do simple
-# auth manager: viewer, user, op, admin.
-airflow_usuario: "senac"
-airflow_senha: "senac"
-# Arquivo de senhas do simple auth manager. Apontamos para um caminho nosso
-# em vez do "...json.generated" padrão, deixando claro que quem manda aqui é
-# o repositório, e não a senha sorteada na primeira execução.
-airflow_senhas_arquivo: "{{ airflow_home }}/simple_auth_manager_passwords.json"
-# Conexão única que aparece na tela de Connections, apontando para o Postgres
-# local com o usuário do aluno.
-airflow_conexao_postgres: "postgres_aula"
-# Marcador de que o banco de metadados já foi limpo dos DAGs de exemplo.
-# Aumente o número se algum dia precisar forçar uma nova limpeza.
-airflow_marcador_limpeza: "{{ airflow_home }}/.limpeza-exemplos-1"
-# A versão do Python precisa bater com a do sistema, senão o "python3.X -m
-# venv" não existe e o constraints file do Airflow não é encontrado. Em vez de
-# cravar o número (3.14 no Ubuntu 26.04, 3.13 no Debian 13, 3.12 no 24.04),
-# derivamos do interpretador que o próprio Ansible está usando — que é o
-# python3 do sistema, exatamente o que vai receber o venv.
-airflow_python: "{{ ansible_facts.python.version.major }}.{{ ansible_facts.python.version.minor }}"
-
-# --- Clojure ------------------------------------------------------
-clojure_versao: "1.12.0.1495"

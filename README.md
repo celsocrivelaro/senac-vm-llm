@@ -4,13 +4,13 @@ Este repositório configura uma VM para as aulas: instala aplicações, ajusta
 arquivos em `/etc` e mantém tudo versionado. O aluno roda **um comando** para
 receber as atualizações que você publica aqui.
 
-Testado no **Ubuntu 26.04** (Lubuntu) e no **Debian 13** (trixie). As versões
-que mudam entre as duas — PostgreSQL e Python — são descobertas em tempo de
-execução, então não há variável para editar ao trocar de distribuição.
+Testado no **Ubuntu 26.04** (Lubuntu) e no **Debian 13** (trixie). A versão do
+PostgreSQL, que muda entre as duas, é descoberta em tempo de execução, então
+não há variável para editar ao trocar de distribuição.
 
 ## O que é instalado
 
-Ativo agora (veja `local.yml`):
+Veja `local.yml`:
 
 - **PostgreSQL** (com config versionada em `/etc/postgresql`) + uma role de
   login para o aluno
@@ -18,22 +18,6 @@ Ativo agora (veja `local.yml`):
   `PostgreSQL local (aula)` criada
 - **VS Code** (repositório apt oficial da Microsoft) com as extensões de
   Python e SQL listadas em `group_vars/all.yml`
-
-Prontas no repositório, mas **desativadas** (descomente a linha em
-`local.yml` para ligar):
-
-- **Google Chrome** (repositório apt oficial do Google)
-- **Apache Airflow 3** (venv dedicado em `/opt/airflow`, como serviço systemd),
-  em <http://localhost:9876>, login `senac`/`senac` — sem os DAGs de exemplo e
-  com uma única conexão, `postgres_aula`, apontando para o Postgres local
-- **Metabase** em <http://localhost:4444> (JAR + systemd, Java 25). No primeiro
-  acesso o aluno cria a conta de admin pelo assistente — não dá para
-  pré-configurar isso, o Metabase exige o passo interativo.
-- **Python 3**, pip, venv, pipx e **Scrapy**
-- **Lua 5.4** + `liblua5.4-dev` (role `common`, junto dos pacotes base)
-- **Rustup** (toolchain stable, no home do aluno)
-- **SWI-Prolog**
-- **Clojure** CLI (+ JDK)
 
 ## Para o aluno
 
@@ -69,14 +53,9 @@ funciona — vale o mesmo comando nas duas distribuições.
 local.yml              # lista as roles ativas (comente p/ desativar)
 group_vars/all.yml     # versões e parâmetros centrais
 roles/
-  common/              # pacotes base + Lua
   postgresql/          # inclui templates de postgresql.conf e pg_hba.conf
   dbeaver/             # repo apt oficial + data-sources.json do aluno
   vscode/              # repo apt da Microsoft + extensões do aluno
-  chrome/              # repo apt do Google
-  python/              # pip, venv, pipx, Scrapy
-  airflow/             # venv + serviço systemd
-  rust/  prolog/  clojure/
 ```
 
 2. Para mudar uma config do Postgres, edite o template em
@@ -117,8 +96,8 @@ sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm.git --limit loca
 ```
 
 Como o playbook roda como root, `ansible_user_id` seria `root` — por isso
-`aluno_usuario` em `group_vars/all.yml` vem de `SUDO_USER`, para que rustup,
-pipx e afins caiam no home do aluno, e não em `/root`.
+`aluno_usuario` em `group_vars/all.yml` vem de `SUDO_USER`, para que os
+arquivos de configuração caiam no home do aluno, e não em `/root`.
 
 **Duas coisas que NÃO funcionam** (ambas testadas no 26.04):
 
@@ -160,16 +139,6 @@ Use `--limit localhost` (já está no `update.sh`) para não aparecer.
 
 ## Observações honestas
 
-- **Airflow**: `airflow_python` é derivado do Python do sistema, não escrito à
-  mão — a role confere se o Airflow publica *constraints* para aquela versão e
-  falha em segundos com mensagem clara se não publicar, em vez de estourar um
-  404 no meio de um `pip` de vários minutos. Atenção: Python 3.14 só é
-  suportado a partir do **Airflow 3.2.0** — por isso este repositório usa o
-  3.3.0, e não mais o 2.10.4.
-  O login da interface web é fixado pelo repositório (`airflow_usuario` e
-  `airflow_senha`, padrão `senac`/`senac`), gravado em
-  `/opt/airflow/simple_auth_manager_passwords.json`. Sem isso o Airflow 3
-  sortearia uma senha diferente em cada VM e nem a mostraria no log.
 - **Postgres**: a role instala o metapacote `postgresql` e **descobre** a versão
   lendo o diretório criado em `/etc/postgresql`, em vez de ter o número no
   `group_vars`. É o que permite o mesmo repositório servir Ubuntu 26.04 (18) e
@@ -181,7 +150,5 @@ Use `--limit localhost` (já está no `update.sh`) para não aparecer.
   formato. O `data-sources.json` só é escrito se ainda não existir
   (`force: false`), então quem já tem conexões salvas não perde nada — e
   quem já abriu o DBeaver antes desta role não recebe a conexão pronta.
-- **Rust e Clojure** instalam por ferramentas próprias (rustup / script oficial),
-  não por apt — é o caminho recomendado por esses projetos.
 - Teste tudo numa VM limpa antes da primeira aula; permissões de `sudo` são
   o ponto que mais costuma travar.
