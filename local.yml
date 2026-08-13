@@ -13,9 +13,13 @@
   become: true          # roda as tarefas com sudo por padrão
 
   roles:
-    - postgresql   # PostgreSQL + configuração em /etc/postgresql
-    - dbeaver      # DBeaver Community + conexão pronta com o Postgres local
-    - vscode       # VS Code + extensões de Python e SQL
-    - python       # pip e venv do Python 3
-    - ollama       # Ollama + modelos locais (veja group_vars/all.yml)
     - projeto      # clone/pull do código da aula no home do aluno
+
+    # --- Desativadas por enquanto ------------------------------------
+    # As roles continuam em roles/, junto dos parâmetros delas em
+    # group_vars/all.yml. Para ligar, descomente a linha.
+    # - python     # pip e venv do Python 3
+    # - postgresql # PostgreSQL + configuração em /etc/postgresql
+    # - dbeaver    # DBeaver Community + conexão pronta com o Postgres local
+    # - vscode     # VS Code + extensões de Python e SQL
+    # - ollama     # Ollama + modelos locais (veja group_vars/all.yml)

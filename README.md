@@ -12,18 +12,24 @@ não há variável para editar ao trocar de distribuição.
 
 Veja `local.yml`:
 
+- **Código da aula** (`senac-llm-code`) clonado no home do aluno e atualizado
+  a cada execução — sem sobrescrever o que o aluno mudou —, já com um
+  ambiente virtual em `.venv` criado na primeira vez
+
+Prontas no repositório, mas **desativadas** (descomente a linha em `local.yml`
+para ligar):
+
+- **pip** e **venv** do Python 3 (`python3-pip`, `python3-venv`)
 - **PostgreSQL** (com config versionada em `/etc/postgresql`) + uma role de
   login para o aluno
 - **DBeaver Community** (repositório apt oficial) já com a conexão
   `PostgreSQL local (aula)` criada
 - **VS Code** (repositório apt oficial da Microsoft) com as extensões de
   Python e SQL listadas em `group_vars/all.yml`
-- **pip** e **venv** do Python 3 (`python3-pip`, `python3-venv`)
-- **Ollama** em <http://localhost:11434> (serviço systemd), já com os modelos
-  de `ollama_modelos` baixados — hoje o `qwen2.5:0.5b`. Para conversar:
-  `ollama run qwen2.5:0.5b`
-- **Código da aula** (`senac-llm-code`) clonado no home do aluno e atualizado
-  a cada execução — sem sobrescrever o que o aluno mudou
+- **Ollama** em <http://localhost:11434> (serviço systemd), com os modelos de
+  `ollama_modelos` baixados — hoje o `qwen2.5:0.5b`. Para conversar:
+  `ollama run qwen2.5:0.5b`. A primeira execução demora: são o instalador do
+  Ollama e ~400 MB de modelo.
 
 ## Para o aluno
 
