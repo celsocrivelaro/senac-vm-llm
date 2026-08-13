@@ -4,20 +4,29 @@
 # O módulo git resolve os dois casos com uma tarefa só: clona se o diretório
 # ainda não existe, e faz pull se já existe.
 
-# O become_user abaixo troca de root para o aluno; sem o acl, o Ansible
-# esbarra em "Failed to set permissions on the temporary files". A role
-# postgresql também instala este pacote, mas repetir aqui é inofensivo e
-# deixa esta role funcionar mesmo com o Postgres desativado numa turma.
-- name: Instalar o acl (necessário para rodar como o aluno)
+# Os dois pacotes existem em outras roles, mas esta role os instala por conta
+# própria para continuar funcionando com aquelas desativadas numa turma.
+# Instalar duas vezes é inofensivo.
+#
+# acl: o become_user abaixo troca de root para o aluno e, sem ele, o Ansible
+#   esbarra em "Failed to set permissions on the temporary files".
+# python3-venv: o "python3 -m venv" do Ubuntu/Debian vive neste pacote, não no
+#   python3 — sem ele o venv falha pedindo justamente para instalá-lo.
+- name: Instalar o acl e o suporte a venv
   ansible.builtin.apt:
-    name: acl
+    name:
+      - acl
+      - python3-venv
     state: present
     update_cache: true
 
 # force: false é a decisão importante aqui — se o aluno editou algum arquivo,
-# o pull falha e o trabalho dele fica intacto. O failed_when: false faz essa
-# falha não derrubar o playbook: a VM continua sendo atualizada, e o aviso da
-# tarefa seguinte explica o que aconteceu.
+# o pull falha e o trabalho dele fica intacto. O ignore_errors faz essa falha
+# não derrubar o playbook: a VM continua sendo atualizada, e o aviso mais
+# abaixo explica o que aconteceu.
+#
+# ignore_errors, e não failed_when: false — este último marcaria a tarefa como
+# bem-sucedida, e projeto_git.failed nunca ficaria verdadeiro para o aviso.
 - name: Clonar/atualizar o projeto da aula
   ansible.builtin.git:
     repo: "{{ projeto_repo }}"
@@ -26,7 +35,20 @@
     force: false
   become_user: "{{ aluno_usuario }}"
   register: projeto_git
-  failed_when: false
+  ignore_errors: true
+
+# Uma vez só: o creates faz o Ansible pular a tarefa se o .venv já existir,
+# então o venv do aluno não é recriado a cada ansible-pull.
+#
+# python3, e não python: no Ubuntu 26.04 e no Debian 13 o comando "python" não
+# existe sem o pacote python-is-python3, que não é instalado por padrão.
+- name: Criar o venv do projeto
+  ansible.builtin.command: python3 -m venv .venv
+  args:
+    chdir: "{{ projeto_dest }}"
+    creates: "{{ projeto_dest }}/.venv"
+  become_user: "{{ aluno_usuario }}"
+  when: not projeto_git.failed
 
 - name: Avisar se o projeto não pôde ser atualizado
   ansible.builtin.debug:
