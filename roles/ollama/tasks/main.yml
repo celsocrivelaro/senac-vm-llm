@@ -5,6 +5,15 @@
 # o script de instalação, que detecta a arquitetura (amd64/arm64), cria o
 # usuário de serviço "ollama" e instala a unit do systemd.
 
+# O install.sh usa curl para baixar o pacote do Ollama. Numa VM enxuta o curl
+# pode não estar instalado (quem trazia era a role common, que saiu), e o
+# script falharia no meio, já como root.
+- name: Instalar o curl (usado pelo instalador do Ollama)
+  ansible.builtin.apt:
+    name: curl
+    state: present
+    update_cache: true
+
 - name: Baixar o instalador do Ollama
   ansible.builtin.get_url:
     url: https://ollama.com/install.sh
