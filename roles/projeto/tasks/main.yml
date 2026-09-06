@@ -4,7 +4,7 @@
 # O módulo git resolve os dois casos com uma tarefa só: clona se o diretório
 # ainda não existe, e faz pull se já existe.
 
-# Os dois pacotes existem em outras roles, mas esta role os instala por conta
+# Os pacotes existem em outras roles, mas esta role os instala por conta
 # própria para continuar funcionando com aquelas desativadas numa turma.
 # Instalar duas vezes é inofensivo.
 #
@@ -12,11 +12,16 @@
 #   esbarra em "Failed to set permissions on the temporary files".
 # python3-venv: o "python3 -m venv" do Ubuntu/Debian vive neste pacote, não no
 #   python3 — sem ele o venv falha pedindo justamente para instalá-lo.
-- name: Instalar o acl e o suporte a venv
+# python3-pip: o venv traz um pip próprio, mas só depois de criado. Sem o
+#   pacote do sistema, um aluno que rode "pip install" fora do .venv — o que
+#   acontece — recebe "command not found" em vez do aviso do PEP 668, que ao
+#   menos explica o que fazer.
+- name: Instalar o acl e as ferramentas de ambiente do Python 3
   ansible.builtin.apt:
     name:
       - acl
       - python3-venv
+      - python3-pip
     state: present
     update_cache: true
 
