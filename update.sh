@@ -5,7 +5,7 @@
 # =====================================================================
 set -euo pipefail
 
-REPO="https://github.com/celsocrivelaro/senac-vm.git"
+REPO="https://github.com/celsocrivelaro/senac-vm-llm.git"
 
 # --limit localhost: o ansible-pull, por padrão, limita a execução ao
 # hostname da máquina (ex.: "senac-bcc"), que não existe no inventário e

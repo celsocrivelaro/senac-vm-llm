@@ -12,34 +12,11 @@
 aluno_usuario: "{{ lookup('env', 'SUDO_USER') | default(ansible_user_id, true) }}"
 aluno_home: "{{ ('~' ~ aluno_usuario) | expanduser }}"
 
-# --- PostgreSQL ---------------------------------------------------
-# postgres_versao NÃO é definida aqui de propósito. Ela define o caminho dos
-# configs (/etc/postgresql/<versao>/main) e muda a cada distro — 18 no Ubuntu
-# 26.04, 17 no Debian 13, 16 no Ubuntu 24.04. Fixar o número aqui já quebrou
-# uma vez, então a role postgresql instala o metapacote e descobre a versão da
-# própria máquina. Para forçar um valor: ansible-pull ... -e postgres_versao=17
-postgres_porta: 5432
-# "md5" ou "scram-sha-256". scram é o padrão moderno recomendado.
-postgres_metodo_auth: "scram-sha-256"
-
-# Role de login do aluno no Postgres, usada pela conexão do DBeaver.
-# A senha fica em texto claro de propósito: é VM de aula em rede local, e
-# exigir ansible-vault acabaria com o "um comando só" do ansible-pull.
-# Troque por turma se quiser.
-postgres_usuario_aluno: "{{ aluno_usuario }}"
-postgres_senha_aluno: "estudante"
-
 # --- VS Code --------------------------------------------------------
 # Extensões instaladas para o aluno. Os IDs são "publisher.nome" — os mesmos
 # que aparecem na URL do marketplace.
 vscode_extensoes_padrao:
   - ms-python.python              # Python: realce, debug, seleção de venv
-  - mtxr.sqltools                 # cliente SQL dentro do editor
-  - mtxr.sqltools-driver-pg       # driver PostgreSQL do SQLTools
-
-# --- DBeaver --------------------------------------------------------
-# Workspace padrão do DBeaver 21+ (o "workspace6").
-dbeaver_workspace: "{{ aluno_home }}/.local/share/DBeaverData/workspace6"
 
 # --- Projeto da aula -------------------------------------------------
 # Código da aula, clonado no home do aluno. HTTPS de propósito: o clone

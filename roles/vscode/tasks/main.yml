@@ -1,7 +1,7 @@
 ---
 # Visual Studio Code — instalado pelo repositório apt oficial da Microsoft.
 #
-# Mesma escolha da role dbeaver: repositório em vez de .deb avulso ou snap,
+# Repositório apt em vez de .deb avulso ou snap,
 # para o aluno receber atualizações pelo apt. O repositório publica amd64 e
 # arm64, então funciona em VM x86 e em Mac com Apple Silicon.
 

@@ -4,9 +4,7 @@ Este repositório configura uma VM para as aulas: instala aplicações, ajusta
 arquivos em `/etc` e mantém tudo versionado. O aluno roda **um comando** para
 receber as atualizações que você publica aqui.
 
-Testado no **Ubuntu 26.04** (Lubuntu) e no **Debian 13** (trixie). A versão do
-PostgreSQL, que muda entre as duas, é descoberta em tempo de execução, então
-não há variável para editar ao trocar de distribuição.
+Testado no **Ubuntu 26.04** (Lubuntu) e no **Debian 13** (trixie).
 
 ## O que é instalado
 
@@ -20,12 +18,8 @@ Prontas no repositório, mas **desativadas** (descomente a linha em `local.yml`
 para ligar):
 
 - **pip** e **venv** do Python 3 (`python3-pip`, `python3-venv`)
-- **PostgreSQL** (com config versionada em `/etc/postgresql`) + uma role de
-  login para o aluno
-- **DBeaver Community** (repositório apt oficial) já com a conexão
-  `PostgreSQL local (aula)` criada
-- **VS Code** (repositório apt oficial da Microsoft) com as extensões de
-  Python e SQL listadas em `group_vars/all.yml`
+- **VS Code** (repositório apt oficial da Microsoft) com as extensões
+  listadas em `group_vars/all.yml`
 
 ## Para o aluno
 
@@ -33,14 +27,14 @@ Primeira vez, numa VM limpa — instale o Ansible e aplique a configuração:
 
 ```bash
 sudo apt update && sudo apt install -y ansible git
-sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm.git --limit localhost
+sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm-llm.git --limit localhost
 ```
 
 Depois, sempre que houver atualização, é só o último comando (ou o atalho
 `atualizar`, se você já criou o alias no `~/.bashrc`):
 
 ```bash
-sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm.git --limit localhost
+sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm-llm.git --limit localhost
 ```
 
 O `sudo` na frente é proposital: no Ubuntu 26.04 o Ansible não consegue
@@ -61,16 +55,13 @@ funciona — vale o mesmo comando nas duas distribuições.
 local.yml              # lista as roles ativas (comente p/ desativar)
 group_vars/all.yml     # versões e parâmetros centrais
 roles/
-  postgresql/          # inclui templates de postgresql.conf e pg_hba.conf
-  dbeaver/             # repo apt oficial + data-sources.json do aluno
   vscode/              # repo apt da Microsoft + extensões do aluno
   python/              # pip e venv
   projeto/             # clone/pull do código da aula no home do aluno
 ```
 
-2. Para mudar uma config do Postgres, edite o template em
-   `roles/postgresql/templates/`. Na próxima vez que o aluno rodar `update.sh`,
-   o Ansible aplica a mudança e reinicia o Postgres **só se o arquivo mudou**.
+2. Uma role só é aplicada se estiver listada em `local.yml`. As demais
+   continuam no repositório, prontas para serem ligadas numa turma.
 
 ## Testando antes de distribuir
 
@@ -102,7 +93,7 @@ com `sudo` na frente, e deixar o próprio sudo pedir a senha no prompt normal
 dele. É o que o `update.sh` faz.
 
 ```bash
-sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm.git --limit localhost
+sudo ansible-pull -U https://github.com/celsocrivelaro/senac-vm-llm.git --limit localhost
 ```
 
 Como o playbook roda como root, `ansible_user_id` seria `root` — por isso
@@ -149,16 +140,5 @@ Use `--limit localhost` (já está no `update.sh`) para não aparecer.
 
 ## Observações honestas
 
-- **Postgres**: a role instala o metapacote `postgresql` e **descobre** a versão
-  lendo o diretório criado em `/etc/postgresql`, em vez de ter o número no
-  `group_vars`. É o que permite o mesmo repositório servir Ubuntu 26.04 (18) e
-  Debian 13 (17) sem editar nada. Para forçar: `-e postgres_versao=17`.
-- **DBeaver**: a conexão vem pronta, mas **sem a senha salva** — o aluno digita
-  na primeira vez (usuário e senha em `group_vars/all.yml`, padrão
-  `estudante`/`estudante`) e marca "salvar" se quiser. O DBeaver guarda senha
-  num arquivo cifrado, e gerar isso pelo Ansible quebraria a cada mudança de
-  formato. O `data-sources.json` só é escrito se ainda não existir
-  (`force: false`), então quem já tem conexões salvas não perde nada — e
-  quem já abriu o DBeaver antes desta role não recebe a conexão pronta.
 - Teste tudo numa VM limpa antes da primeira aula; permissões de `sudo` são
   o ponto que mais costuma travar.

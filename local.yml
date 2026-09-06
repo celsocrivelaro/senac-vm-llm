@@ -2,7 +2,7 @@
 # Playbook principal.
 # O ansible-pull procura por "local.yml" por padrão, então este é o
 # ponto de entrada quando o aluno roda:
-#   ansible-pull -U https://github.com/celsocrivelaro/senac-vm.git
+#   ansible-pull -U https://github.com/celsocrivelaro/senac-vm-llm.git
 #
 # Cada "role" abaixo é um módulo independente. Comente uma linha para
 # desativar um componente numa turma específica.
@@ -19,6 +19,4 @@
     # As roles continuam em roles/, junto dos parâmetros delas em
     # group_vars/all.yml. Para ligar, descomente a linha.
     # - python     # pip e venv do Python 3
-    # - postgresql # PostgreSQL + configuração em /etc/postgresql
-    # - dbeaver    # DBeaver Community + conexão pronta com o Postgres local
-    # - vscode     # VS Code + extensões de Python e SQL
+    # - vscode     # VS Code + extensões de Python

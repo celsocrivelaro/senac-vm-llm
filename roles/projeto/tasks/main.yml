@@ -55,6 +55,29 @@
   become_user: "{{ aluno_usuario }}"
   when: not projeto_git.failed
 
+# ATENÇÃO AO pip3. Esta tarefa NÃO pode usar o pip do sistema:
+#
+#   - no Ubuntu 26.04 e no Debian 13, "pip3 install" fora de um ambiente
+#     virtual falha com "externally-managed-environment" (PEP 668);
+#   - e, se não falhasse, seria pior: 128 pacotes — entre eles torch e
+#     transformers — iriam para os site-packages do sistema, misturados
+#     com os pacotes Python do próprio SO.
+#
+# Por isso o `executable` aponta para o pip DE DENTRO do .venv criado
+# acima. O módulo pip do Ansible aceita `virtualenv` como alternativa, mas
+# ele recriaria o ambiente; aqui o venv já existe e só falta populá-lo.
+#
+# A tarefa roda a cada ansible-pull de propósito: é assim que uma
+# dependência nova (a aula 09 trouxe o `mcp`, a 13 o `fastapi`) chega à
+# máquina do aluno sem que ele precise fazer nada. Com tudo já satisfeito,
+# o pip resolve em segundos.
+- name: Instalar as dependências do projeto dentro do .venv
+  ansible.builtin.pip:
+    requirements: "{{ projeto_dest }}/requirements.txt"
+    executable: "{{ projeto_dest }}/.venv/bin/pip"
+  become_user: "{{ aluno_usuario }}"
+  when: not projeto_git.failed
+
 - name: Avisar se o projeto não pôde ser atualizado
   ansible.builtin.debug:
     msg: >-
