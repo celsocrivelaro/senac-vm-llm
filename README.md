@@ -26,10 +26,6 @@ para ligar):
   `PostgreSQL local (aula)` criada
 - **VS Code** (repositório apt oficial da Microsoft) com as extensões de
   Python e SQL listadas em `group_vars/all.yml`
-- **Ollama** em <http://localhost:11434> (serviço systemd), com os modelos de
-  `ollama_modelos` baixados — hoje o `qwen2.5:0.5b`. Para conversar:
-  `ollama run qwen2.5:0.5b`. A primeira execução demora: são o instalador do
-  Ollama e ~400 MB de modelo.
 
 ## Para o aluno
 
@@ -69,7 +65,6 @@ roles/
   dbeaver/             # repo apt oficial + data-sources.json do aluno
   vscode/              # repo apt da Microsoft + extensões do aluno
   python/              # pip e venv
-  ollama/              # script oficial + serviço systemd + pull dos modelos
   projeto/             # clone/pull do código da aula no home do aluno
 ```
 

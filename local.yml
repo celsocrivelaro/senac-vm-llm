@@ -22,4 +22,3 @@
     # - postgresql # PostgreSQL + configuração em /etc/postgresql
     # - dbeaver    # DBeaver Community + conexão pronta com o Postgres local
     # - vscode     # VS Code + extensões de Python e SQL
-    # - ollama     # Ollama + modelos locais (veja group_vars/all.yml)
