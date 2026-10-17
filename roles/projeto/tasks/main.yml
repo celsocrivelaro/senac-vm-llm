@@ -68,7 +68,7 @@
 # ele recriaria o ambiente; aqui o venv já existe e só falta populá-lo.
 #
 # A tarefa roda a cada ansible-pull de propósito: é assim que uma
-# dependência nova (a aula 09 trouxe o `mcp`, a 13 o `fastapi`) chega à
+# dependência nova (a aula 10 trouxe o `mcp`, a 13 o `fastapi`) chega à
 # máquina do aluno sem que ele precise fazer nada. Com tudo já satisfeito,
 # o pip resolve em segundos.
 - name: Instalar as dependências do projeto dentro do .venv
